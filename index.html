@@ -77,11 +77,12 @@ h1{font-size:2rem;font-weight:700;letter-spacing:-.02em}
 #bet{background:var(--fill);color:var(--ink)}
 #tabs{grid-template-columns:repeat(5,1fr)}#tabs button{font-size:.62rem}.hand{font-size:1.5rem;font-weight:700;min-height:2.2rem;margin:6px}
 #buddy{min-height:120px;text-align:center;font-size:.9rem}#buddy svg{width:100px;height:100px;animation:fl 2.4s ease-in-out infinite}.i svg{width:64px;height:64px;flex:none}@keyframes fl{50%{transform:translateY(-8px)}}
+#tabs{grid-template-columns:repeat(6,1fr)}#db{width:200px;height:200px;border:0;border-radius:50%;font-size:100px;background:var(--fill);touch-action:manipulation}#dc{width:130px;padding:12px;border:0;border-radius:12px;font-size:18px;text-align:center;background:var(--fill);color:var(--ink)}#tl div{display:flex;justify-content:space-between;gap:8px;padding:8px}#tl .me{background:var(--fill);border-radius:12px}
 </style>
 </head>
 <body>
 <h1>Тапни банан</h1>
-<nav id="tabs"><button id="tg" aria-pressed="true">🍌<br>Тап</button><button id="ts" aria-pressed="false">🛒<br>Магазин</button><button id="tm" aria-pressed="false">🪙<br>Монетка</button><button id="tr" aria-pressed="false">⚡<br>Реакция</button><button id="tb" aria-pressed="false">📦<br>Коробки</button><button id="tp" aria-pressed="false">🧠<br>Пары</button><button id="tc" aria-pressed="false">🐒<br>Лови</button><button id="tw" aria-pressed="false">🎡<br>Колесо</button><button id="tj" aria-pressed="false">🃏<br>21</button><button id="tz" aria-pressed="false">🐾<br>Петы</button></nav>
+<nav id="tabs"><button id="tg" aria-pressed="true">🍌<br>Тап</button><button id="ts" aria-pressed="false">🛒<br>Магазин</button><button id="tm" aria-pressed="false">🪙<br>Монетка</button><button id="tr" aria-pressed="false">⚡<br>Реакция</button><button id="tb" aria-pressed="false">📦<br>Коробки</button><button id="tp" aria-pressed="false">🧠<br>Пары</button><button id="tc" aria-pressed="false">🐒<br>Лови</button><button id="tw" aria-pressed="false">🎡<br>Колесо</button><button id="tj" aria-pressed="false">🃏<br>21</button><button id="tz" aria-pressed="false">🐾<br>Петы</button><button id="to" aria-pressed="false">🏆<br>Топ</button><button id="td" aria-pressed="false">⚔️<br>Дуэль</button></nav>
 <div><div id="n" aria-live="polite">0</div><div id="t">тапов</div></div>
 <div id="game"><div id="buddy"></div><button id="b" aria-label="Тапнуть банан">🍌</button>
 <div id="all"></div>
@@ -112,6 +113,10 @@ h1{font-size:2rem;font-weight:700;letter-spacing:-.02em}
 <p>Дилер</p><div class="hand" id="dh"></div><p>Вы</p><div class="hand" id="yh"></div>
 <nav><button class="go" id="jd">Раздать</button><button class="go" id="jh" disabled>Ещё</button><button class="go" id="js" disabled>Хватит</button></nav><p id="jm" role="status">Введите ставку</p></div>
 <div id="pz" class="card" hidden><p>Яйцо: случайный питомец</p><button class="go" id="egg">🥚 Открыть за 500</button><p id="pm" role="status">Редкие тоже могут выпасть бесплатно при тапах</p><div id="pl" style="display:grid;gap:8px"></div></div>
+<div id="po" class="card" hidden><p>Топ игроков онлайн</p><div id="tl">Подключаюсь…</div></div>
+<div id="pd" class="card" hidden><p id="ds" role="status">Дуэль на 15 секунд</p>
+<div id="dm"><nav><button class="go" id="dq">Найти соперника</button><button class="go" id="dn">Создать комнату</button></nav><p>или код друга</p><input id="dc" inputmode="numeric" maxlength="5" placeholder="Код" aria-label="Код комнаты"> <button class="go" id="dj">Войти</button></div>
+<div id="dg" hidden><p id="dv" style="font-weight:700"></p><button id="db" disabled aria-label="Тапать в дуэли">🍌</button><p><button class="go" id="dx">Выйти</button></p></div></div>
 <p id="mm" role="status"></p>
 <script>
 const n=document.getElementById('n'),t=document.getElementById('t'),b=document.getElementById('b');
@@ -121,7 +126,7 @@ try{c=+localStorage.getItem('banana')||0;total=+localStorage.getItem('banana-tot
 const shop=document.getElementById('shop'),game=document.getElementById('game');
 function draw(){shop.innerHTML=E.map(([name,price,d],i)=>{const has=own.includes(i);return `<div class="i"><span>${name}<small>${d}</small></span><button data-i="${i}" ${use===i||(!has&&c<price)?'disabled':''}>${use===i?'Выбран':has?'Выбрать':price+' тапов'}</button></div>`}).join('')}
 shop.onclick=e=>{const k=e.target.dataset.i;if(k===undefined)return;const i=+k;if(!own.includes(i)){if(c<E[i][1])return;c-=E[i][1];own.push(i)}use=i;show()};
-const P={tg:'game',ts:'shop',tm:'mg',tr:'pr',tb:'pb',tp:'pp',tc:'pc',tw:'pw',tj:'pj',tz:'pz'};
+const P={tg:'game',ts:'shop',tm:'mg',tr:'pr',tb:'pb',tp:'pp',tc:'pc',tw:'pw',tj:'pj',tz:'pz',to:'po',td:'pd'};
 for(const id in P)document.getElementById(id).onclick=()=>{for(const k in P){document.getElementById(P[k]).hidden=k!==id;document.getElementById(k).setAttribute('aria-pressed',k===id)}document.getElementById('mm').textContent=''};
 const mm=document.getElementById('mm'),re=document.getElementById('re');
 function win(k,text){if(pet===3)k*=5;c+=k;mm.textContent=text+' +'+k;show()}
@@ -191,6 +196,46 @@ function party(){slide(700,120,.5,0,'sawtooth');slide(150,900,.4,.55,'triangle')
 b.onclick=e=>{const up=add(mult());if(left)score++;if(Math.random()<.002)give(roll());show();if(up)party();else if(total%25===0)boing();if(Math.random()<.03)gold();const r=b.getBoundingClientRect();fx(e.clientX||r.left+r.width/2,e.clientY||r.top+r.height/2)};
 document.getElementById('r').onclick=()=>{c=0;total=0;own=[0];use=0;pets=[];pet=-1;show()};
 show();
+</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(()=>{const fail=e=>{$('tl').textContent=$('ds').textContent='Нет связи с сервером. '+((e&&e.code)||'')};
+try{
+const tg=window.Telegram&&Telegram.WebApp,u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;if(tg&&tg.expand)tg.expand();
+firebase.initializeApp({apiKey:"AIzaSyByFJSRqNNAbJ8zMLSdUfYDXsTMlvTOC00",authDomain:"banana-352a5.firebaseapp.com",databaseURL:"https://banana-352a5-default-rtdb.europe-west1.firebasedatabase.app",projectId:"banana-352a5",appId:"1:928857610116:web:c2d40fc7726cfa8c51afd1"});
+const db=firebase.database();let off=0;db.ref('.info/serverTimeOffset').on('value',s=>off=s.val()||0);
+firebase.auth().signInAnonymously().catch(fail);
+firebase.auth().onAuthStateChanged(user=>{if(!user)return;const uid=user.uid,name=String((u&&(u.first_name||u.username))||'Игрок '+uid.slice(0,4)).slice(0,24);
+$('ds').textContent='Дуэль на 15 секунд';
+let sent=-1;const push=()=>{if(total!==sent){const v=total;db.ref('lb/'+uid).set({n:name,s:v}).then(()=>sent=v).catch(fail)}};push();setInterval(push,2000);
+db.ref('lb').orderByChild('s').limitToLast(50).on('value',s=>{const a=[];s.forEach(x=>{a.unshift({id:x.key,...x.val()})});$('tl').textContent='';a.forEach((p,i)=>{const d=document.createElement('div'),l=document.createElement('span'),r=document.createElement('b');l.textContent=(['🥇','🥈','🥉'][i]||i+1+'.')+' '+p.n;r.textContent=p.s;if(p.id===uid)d.className='me';d.append(l,r);$('tl').append(d)})},fail);
+let ref=null,me='',score=0,timer=0,last=0,room=null;
+const view=on=>{$('dm').hidden=on;$('dg').hidden=!on};
+function leave(){clearInterval(timer);if(ref)ref.off();ref=null;room=null;view(false);$('db').disabled=true}
+function watch(r,side,code){ref=r;me=side;score=0;view(true);$('dv').textContent='';let done=false;
+r.on('value',s=>{room=s.val();if(!room)return;if(!room.start){$('ds').textContent='Комната '+code+': ждём соперника'}},fail);
+timer=setInterval(()=>{if(!room||!room.start)return;const t=Date.now()+off-room.start,foe=room[me==='a'?'b':'a']||{},mine=Math.max(score,0);
+$('dv').textContent='Вы: '+mine+' | '+(foe.n||'Соперник')+': '+(foe.s||0);
+$('db').disabled=t<3000||t>=18000;
+if(t<3000)$('ds').textContent='Старт через '+Math.ceil((3000-t)/1000);
+else if(t<18000)$('ds').textContent='Тапай! '+Math.ceil((18000-t)/1000)+' с';
+else if(!done){done=true;r.child(me+'/s').set(score).catch(fail);$('ds').textContent='Считаем…';setTimeout(()=>{if(ref!==r)return;const f=(room[me==='a'?'b':'a']||{}).s||0;$('ds').textContent=score>f?'Победа! 🏆':score<f?'Проигрыш':'Ничья';if(score>f)cheer();clearInterval(timer)},2000)}},100)}
+async function create(pub){leave();for(let i=0;i<5;i++){const code=String(10000+Math.floor(Math.random()*90000)),r=db.ref('duels/'+code);try{await r.set({a:{uid,n:name,s:0}})}catch(e){continue}
+watch(r,'a',code);r.child('a').onDisconnect().update({gone:true});if(pub)await db.ref('queue').set(code);return}fail()}
+async function join(code){leave();const r=db.ref('duels/'+code),s=(await r.get()).val();
+if(!s||!s.a||s.a.gone||s.b||s.a.uid===uid)return false;
+const t=await r.child('b').transaction(v=>v?undefined:{uid,n:name,s:0});if(!t.committed)return false;
+watch(r,'b',code);await r.child('start').set(firebase.database.ServerValue.TIMESTAMP);return true}
+$('dn').onclick=()=>create(false).catch(fail);
+$('dj').onclick=()=>join($('dc').value.replace(/\D/g,'')||'0').then(ok=>{if(!ok)$('ds').textContent='Комната не найдена или занята'}).catch(fail);
+$('dq').onclick=async()=>{try{const q=(await db.ref('queue').get()).val();if(q&&await join(q))return;await create(true)}catch(e){fail(e)}};
+$('dx').onclick=()=>{if(ref&&me==='a'&&room&&!room.start)ref.child('a/gone').set(true);leave();$('ds').textContent='Дуэль на 15 секунд'};
+$('db').onclick=()=>{score++;const now=Date.now();if(now-last>150){last=now;ref.child(me+'/s').set(score).catch(fail)}};
+});
+}catch(e){fail(e)}})();
 </script>
 </body>
 </html>
