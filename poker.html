@@ -1,0 +1,81 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Banana Poker</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#1d2b45,#07090f 70%);color:#fff;font:15px -apple-system,system-ui,sans-serif;text-align:center;padding:12px 10px calc(20px + env(safe-area-inset-bottom))}
+a{color:#ffd451;text-decoration:none;float:left}h1{margin:0;font-size:18px;letter-spacing:4px;color:#ffd451}
+button,input{font:inherit;border:0;border-radius:14px;padding:13px 16px;margin:4px}button{background:linear-gradient(#ffd451,#f0a51a);color:#201400;font-weight:700}button.g{background:#ffffff1c;color:#fff}input{width:120px;background:#fff;text-align:center;font-size:17px}
+#table{margin:12px auto;max-width:440px;min-height:270px;border-radius:130px;border:10px solid #2a1a10;background:radial-gradient(#14804f,#08422b);box-shadow:0 0 0 2px #c9963c,0 20px 50px #000c,inset 0 0 50px #0009;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px}
+#pot{font-size:22px;font-weight:800;color:#ffd451}.row{display:flex;justify-content:center;gap:5px;margin:8px 0;min-height:76px}
+.c{width:54px;height:76px;border-radius:9px;background:linear-gradient(#fff,#e9e9ef);color:#111;box-shadow:0 6px 14px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:25px;line-height:1}.c i{font-style:normal;font-size:31px}.c.r{color:#d6142c}
+#mine .c{width:92px;height:128px;font-size:44px}#mine .c i{font-size:56px}#mine{min-height:128px}
+.n{animation:d .45s cubic-bezier(.2,1.4,.4,1) both}@keyframes d{from{transform:translateY(-90px) rotateY(90deg);opacity:0}}
+#seats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.s{background:#ffffff12;border:2px solid transparent;border-radius:14px;padding:7px 10px;min-width:104px}.s.t{border-color:#ffd451;animation:p 1s infinite alternate}@keyframes p{to{box-shadow:0 0 18px #ffd451}}.s.f{opacity:.35}.s .c{width:30px;height:42px;font-size:14px}.s .c i{font-size:16px}.s .row{min-height:0;margin:4px}
+</style></head><body><a href="index.html">‹ Банан</a><h1>BANANA POKER</h1>
+<div id="lobby"><p id="info">Подключаюсь…</p><button id="new">Создать стол</button><p>или код друга</p><input id="code" inputmode="numeric" maxlength="5" placeholder="Код"><button class="g" id="join">Сесть за стол</button></div>
+<div id="game" hidden><div id="table"><div id="pot"></div><div class="row" id="board"></div><div id="msg"></div></div><div id="seats"></div><div class="row" id="mine"></div><div id="ctl"></div></div>
+<script id="engine">
+const RN=['','','2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+function score(cs){const cnt={},su=[[],[],[],[]];cs.forEach(x=>{const r=x>>2;cnt[r]=(cnt[r]||0)+1;su[x&3].push(r)});
+const str=a=>{const s=new Set(a);if(s.has(14))s.add(1);for(let h=14;h>=5;h--)if([0,1,2,3,4].every(i=>s.has(h-i)))return h;return 0};
+const v=(cat,a)=>[0,1,2,3,4].reduce((n,i)=>n*15+(a[i]||0),cat),fl=su.find(a=>a.length>4);
+if(fl){fl.sort((a,b)=>b-a);const s=str(fl);if(s)return v(8,[s])}
+const g=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]||b-a),kick=n=>g.slice(n).sort((a,b)=>b-a),m=cnt[g[0]];
+if(m===4)return v(7,[g[0],kick(1)[0]]);if(m===3&&cnt[g[1]]>1)return v(6,g);if(fl)return v(5,fl);const s=str(g);if(s)return v(4,[s]);
+if(m===3)return v(3,[g[0],...kick(1)]);if(m===2&&cnt[g[1]]===2)return v(2,[g[0],g[1],kick(2)[0]]);if(m===2)return v(1,[g[0],...kick(1)]);return v(0,g)}
+const NAMES=['Старшая карта','Пара','Две пары','Сет','Стрит','Флеш','Фулл-хаус','Каре','Стрит-флеш'];
+let S=null,deck=[],hands={};
+const alive=()=>S.seats.filter(u=>!S.p[u].fold);
+const next=(i,ok)=>{for(let k=1;k<=S.seats.length;k++){const u=S.seats[(i+k)%S.seats.length];if(ok(S.p[u]))return u}return ''};
+const can=p=>!p.fold&&p.chips>0;
+function put(u,v){const p=S.p[u];v=Math.min(v,p.chips);p.chips-=v;p.bet+=v;p.total+=v;S.pot+=v}
+function deal(players){const old=S?S.p:{};const seats=Object.keys(players).slice(0,6);if(seats.length<2)return false;
+S={h:S?S.h+1:1,d:S?(S.d+1)%seats.length:0,seats,p:{},board:[],pot:0,bet:20,stage:0,msg:'Раздача',show:{},seq:1};
+deck=[];for(let r=2;r<=14;r++)for(let s=0;s<4;s++)deck.push(r*4+s);for(let i=51;i;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+hands={};seats.forEach(u=>{S.p[u]={n:players[u].n,chips:old[u]&&old[u].chips>0?old[u].chips:1000,bet:0,total:0,fold:false,acted:false};hands[u]=[deck.pop(),deck.pop()]});
+const n=seats.length,sb=n===2?S.d:(S.d+1)%n,bb=(sb+1)%n;put(seats[sb],10);put(seats[bb],20);S.turn=next(bb,can);return true}
+function act(u,type){if(!S||S.turn!==u)return false;const p=S.p[u],need=S.bet-p.bet;
+if(type==='fold')p.fold=true;else if(type==='call')put(u,need);else{put(u,type==='allin'?p.chips:need+Math.max(20,Math.floor(S.pot/2)));if(p.bet>S.bet){S.bet=p.bet;S.seats.forEach(x=>S.p[x].acted=false)}}
+p.acted=true;S.seq++;advance(S.seats.indexOf(u));return true}
+function advance(i){if(alive().length===1)return finish();
+const open=x=>can(x)&&(!x.acted||x.bet<S.bet);const u=next(i,open),able=S.seats.filter(x=>can(S.p[x]));
+if(u&&!(able.length===1&&S.p[able[0]].bet>=S.bet)){S.turn=u;return}
+S.seats.forEach(x=>{S.p[x].bet=0;S.p[x].acted=false});S.bet=0;
+if(S.stage===3)return finish();S.stage++;for(let k=S.stage===1?3:1;k;k--)S.board.push(deck.pop());
+if(able.length<2)return advance(S.d);S.turn=next(S.d,can)}
+function finish(){const a=alive(),sc={};if(a.length>1)a.forEach(u=>{sc[u]=score([...hands[u],...S.board]);S.show[u]=hands[u]});
+let prev=0;const won={};[...new Set(S.seats.map(u=>S.p[u].total))].sort((x,y)=>x-y).forEach(l=>{if(!l)return;let pot=0;S.seats.forEach(u=>pot+=Math.max(0,Math.min(S.p[u].total,l)-prev));
+let el=a.filter(u=>S.p[u].total>=l);if(!el.length)el=a;const best=Math.max(...el.map(u=>sc[u]||0)),w=el.filter(u=>(sc[u]||0)===best);
+w.forEach((u,k)=>{const x=Math.floor(pot/w.length)+(k<pot%w.length?1:0);S.p[u].chips+=x;won[u]=(won[u]||0)+x});prev=l});
+const top=Object.keys(won).sort((x,y)=>won[y]-won[x])[0];S.msg=S.p[top].n+' забирает '+won[top]+(sc[top]!==undefined?' · '+NAMES[Math.floor(sc[top]/759375)]:'');S.turn='';S.stage=4}
+</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const $=i=>document.getElementById(i),fail=e=>alert('Ошибка: '+((e&&e.code)||e&&e.message||'нет связи')+'. Проверьте правила базы.');
+const tg=window.Telegram&&Telegram.WebApp,tu=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;if(tg&&tg.expand)tg.expand();
+firebase.initializeApp({apiKey:"AIzaSyByFJSRqNNAbJ8zMLSdUfYDXsTMlvTOC00",authDomain:"banana-352a5.firebaseapp.com",databaseURL:"https://banana-352a5-default-rtdb.europe-west1.firebasedatabase.app",projectId:"banana-352a5",appId:"1:928857610116:web:c2d40fc7726cfa8c51afd1"});
+const db=firebase.database();let uid,ref,code,host=false,players={},st=null,my=[],seen=new Set();
+firebase.auth().signInAnonymously().catch(fail);firebase.auth().onAuthStateChanged(u=>{if(u){uid=u.uid;$('info').textContent='Техасский холдем, 2–6 игроков'}});
+const el=(t,c,x)=>{const e=document.createElement(t);e.className=c||'';if(x!==undefined)e.textContent=x;return e};
+function card(x,key){const s=x&3,e=el('div','c'+(s===1||s===2?' r':''),RN[x>>2]);e.append(el('i','','♠♥♦♣'[s]));if(!seen.has(key)){seen.add(key);e.classList.add('n')}return e}
+const btn=(t,f,c)=>{const b=el('button',c,t);b.onclick=f;$('ctl').append(b)};
+function publish(){const w={state:S};S.seats.forEach(u=>w['hands/'+u]=hands[u]);ref.update(w).catch(fail)}
+function start(){if(deal(players))publish();else alert('Нужно минимум 2 игрока')}
+function send(t){if(host){if(act(uid,t))publish()}else ref.child('act/'+uid).set({t,h:st.h,q:st.seq}).catch(fail)}
+function draw(){$('ctl').textContent='';$('seats').textContent='';$('board').textContent='';$('mine').textContent='';
+const s=st||{},list=s.seats||Object.keys(players);$('pot').textContent=st?'Банк '+(s.pot||0):'Стол '+code;$('msg').textContent=!st?'Отправь код друзьям':s.turn?(s.turn===uid?'Твой ход':'Ходит '+s.p[s.turn].n):s.msg;
+(s.board||[]).forEach(x=>$('board').append(card(x,s.h+'b'+x)));
+list.forEach(u=>{const p=st?s.p[u]:players[u];if(!p)return;const d=el('div','s'+(s.turn===u?' t':'')+(p.fold?' f':''));d.append(el('b','',p.n),el('div','',st?p.chips+(p.bet?' · ставка '+p.bet:''):'готов'));const sh=s.show&&s.show[u];if(sh){const r=el('div','row');sh.forEach(x=>r.append(card(x,s.h+u+x)));d.append(r)}$('seats').append(d)});
+if(st&&s.p[uid])my.forEach(x=>$('mine').append(card(x,s.h+'m'+x)));
+if(st&&s.turn===uid){const p=s.p[uid],need=s.bet-p.bet;btn('Пас',()=>send('fold'),'g');btn(need>0?'Колл '+Math.min(need,p.chips):'Чек',()=>send('call'));if(p.chips>need){btn('Рейз',()=>send('raise'));btn('Ва-банк',()=>send('allin'),'g')}}
+else if(host&&st&&s.turn)btn('Пас за '+s.p[s.turn].n+' (если пропал)',()=>{if(act(s.turn,'fold'))publish()},'g');
+if(host&&(!st||s.stage===4))btn(st?'Следующая раздача':'Начать игру',start)}
+async function sit(c,isHost){code=c;host=isHost;ref=db.ref('poker/'+c);
+if(host)await ref.child('host').set(uid);else if(!(await ref.child('host').get()).exists())return alert('Стол не найден');
+await ref.child('players/'+uid).set({n:String((tu&&tu.first_name)||'Игрок '+uid.slice(0,4)).slice(0,20)});
+$('lobby').hidden=true;$('game').hidden=false;
+ref.child('players').on('value',s=>{players=s.val()||{};draw()},fail);
+ref.child('state').on('value',s=>{st=s.val();draw()},fail);
+ref.child('hands/'+uid).on('value',s=>{my=s.val()||[];draw()},fail);
+if(host)ref.child('act').on('child_added',a,fail),ref.child('act').on('child_changed',a,fail);
+function a(s){const v=s.val();if(S&&v.h===S.h&&v.q===S.seq&&act(s.key,v.t))publish()}}
+$('new').onclick=()=>uid&&sit(String(10000+Math.floor(Math.random()*90000)),true).catch(fail);
+$('join').onclick=()=>{const c=$('code').value.replace(/\D/g,'');if(uid&&c.length===5)sit(c,false).catch(fail)};
+</script></body></html>
