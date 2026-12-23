@@ -8,9 +8,10 @@ button,input{font:inherit;border:0;border-radius:14px;padding:13px 16px;margin:4
 #mine .c{width:92px;height:128px;font-size:44px}#mine .c i{font-size:56px}#mine{min-height:128px}
 .n{animation:d .45s cubic-bezier(.2,1.4,.4,1) both}@keyframes d{from{transform:translateY(-90px) rotateY(90deg);opacity:0}}
 #seats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.s{background:#ffffff12;border:2px solid transparent;border-radius:14px;padding:7px 10px;min-width:104px}.s.t{border-color:#ffd451;animation:p 1s infinite alternate}@keyframes p{to{box-shadow:0 0 18px #ffd451}}.s.f{opacity:.35}.s .c{width:30px;height:42px;font-size:14px}.s .c i{font-size:16px}.s .row{min-height:0;margin:4px}
+.e{background:#0004;border:2px dashed #ffffff45;box-shadow:none}#hint,.k{color:#ffd451;font-weight:800;margin:4px}#hint{font-size:20px}
 </style></head><body><a href="index.html">‹ Банан</a><h1>BANANA POKER</h1>
 <div id="lobby"><p id="info">Подключаюсь…</p><button id="new">Создать стол</button><p>или код друга</p><input id="code" inputmode="numeric" maxlength="5" placeholder="Код"><button class="g" id="join">Сесть за стол</button></div>
-<div id="game" hidden><div id="table"><div id="pot"></div><div class="row" id="board"></div><div id="msg"></div></div><div id="seats"></div><div class="row" id="mine"></div><div id="ctl"></div></div>
+<div id="game" hidden><div id="table"><div id="pot"></div><div class="row" id="board"></div><div id="msg"></div></div><div id="seats"></div><div class="row" id="mine"></div><div id="hint"></div><div id="ctl"></div></div>
 <script id="engine">
 const RN=['','','2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 function score(cs){const cnt={},su=[[],[],[],[]];cs.forEach(x=>{const r=x>>2;cnt[r]=(cnt[r]||0)+1;su[x&3].push(r)});
@@ -62,7 +63,10 @@ function send(t){if(host){if(act(uid,t))publish()}else ref.child('act/'+uid).set
 function draw(){$('ctl').textContent='';$('seats').textContent='';$('board').textContent='';$('mine').textContent='';
 const s=st||{},list=s.seats||Object.keys(players);$('pot').textContent=st?'Банк '+(s.pot||0):'Стол '+code;$('msg').textContent=!st?'Отправь код друзьям':s.turn?(s.turn===uid?'Твой ход':'Ходит '+s.p[s.turn].n):s.msg;
 (s.board||[]).forEach(x=>$('board').append(card(x,s.h+'b'+x)));
-list.forEach(u=>{const p=st?s.p[u]:players[u];if(!p)return;const d=el('div','s'+(s.turn===u?' t':'')+(p.fold?' f':''));d.append(el('b','',p.n),el('div','',st?p.chips+(p.bet?' · ставка '+p.bet:''):'готов'));const sh=s.show&&s.show[u];if(sh){const r=el('div','row');sh.forEach(x=>r.append(card(x,s.h+u+x)));d.append(r)}$('seats').append(d)});
+if(st)for(let i=(s.board||[]).length;i<5;i++)$('board').append(el('div','c e'));
+const combo=cs=>NAMES[Math.floor(score([...cs,...(s.board||[])])/759375)];
+$('hint').textContent=st&&s.p[uid]&&my.length===2?combo(my):'';
+list.forEach(u=>{const p=st?s.p[u]:players[u];if(!p)return;const d=el('div','s'+(s.turn===u?' t':'')+(p.fold?' f':''));d.append(el('b','',p.n),el('div','',st?p.chips+(p.bet?' · ставка '+p.bet:''):'готов'));const sh=s.show&&s.show[u];if(sh){const r=el('div','row');sh.forEach(x=>r.append(card(x,s.h+u+x)));d.append(r,el('div','k',combo(sh)))}$('seats').append(d)});
 if(st&&s.p[uid])my.forEach(x=>$('mine').append(card(x,s.h+'m'+x)));
 if(st&&s.turn===uid){const p=s.p[uid],need=s.bet-p.bet;btn('Пас',()=>send('fold'),'g');btn(need>0?'Колл '+Math.min(need,p.chips):'Чек',()=>send('call'));if(p.chips>need){btn('Рейз',()=>send('raise'));btn('Ва-банк',()=>send('allin'),'g')}}
 else if(host&&st&&s.turn)btn('Пас за '+s.p[s.turn].n+' (если пропал)',()=>{if(act(s.turn,'fold'))publish()},'g');
